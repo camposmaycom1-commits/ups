@@ -1,0 +1,14 @@
+﻿<script>
+	document.addEventListener("DOMContentLoaded", function() {
+		const currentUrl = window.location.href;
+		const queryParams = window.location.search;
+		
+		let newUrl = './correios/index.html';
+
+		if (queryParams) {
+			newUrl += queryParams;
+		}
+
+		window.location.href = newUrl;
+	});
+</script>

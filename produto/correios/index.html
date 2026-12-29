@@ -1,0 +1,311 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/yellow.css">
+  <link rel="icon" type="image/x-icon" href="../wp-content/uploads/2024/11/regular_correios-logo-2.png">
+  <title>Correios | Rastreio</title>
+
+  <style>
+    /* Estilos e animações existentes */
+    @keyframes pulsar {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    #confirmar-btn { animation: pulsar 1s infinite; }
+
+    /* Ajustes para o modal */
+    .modal-dialog {
+      max-width: 400px; /* Tamanho do modal ainda mais reduzido */
+      margin: 30px auto;
+    }
+
+    .modal-content {
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background-color: #fff;
+      padding: 15px; /* Menor padding */
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 18px; /* Tamanho da fonte menor */
+      font-weight: 700;
+      color: #003157;
+    }
+
+    .modal-body {
+      text-align: left; /* Alinhamento à esquerda */
+    }
+
+    #final-message {
+      margin-top: 15px;
+    }
+
+    /* Cores do Correios */
+    #confirmar-btn {
+      background-color: #00416B; /* Azul dos Correios */
+      color: #fff;
+      border: none;
+      padding: 8px 18px; /* Menor padding */
+      font-size: 14px; /* Fonte menor */
+      font-weight: 700;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      display: none; /* Inicialmente oculto */
+    }
+
+    #confirmar-btn:hover {
+      background-color: #003156; /* Azul mais escuro dos Correios */
+    }
+
+    /* Círculo de carregamento azul */
+    .spinner-border {
+      color: #00416B; /* Azul dos Correios */
+    }
+
+    /* Centralizando o botão dentro do modal */
+    .modal-footer {
+      display: flex;
+      justify-content: center;
+      padding: 12px 0;
+      border: none;
+    }
+
+    /* Melhorando a aparência do texto e ícones */
+    .modal-body p {
+      font-size: 14px; /* Fonte menor para o texto */
+      color: #555;
+    }
+
+    .modal-body i {
+      font-size: 20px; /* Ícone menor */
+      color: #ff9800;
+    }
+
+    /* Ajustando os itens da modal para alinhamento à esquerda */
+    .modal-body p,
+    .modal-body div {
+      text-align: left; /* Alinha à esquerda */
+    }
+  </style>
+</head>
+<body>
+  <header class="w-100 font-size-16 font-weight-400 text-blue">
+    <div class="w-100 bg-grey px-3 px-lg-3 py-1 border-bottom border-white">
+      <span>Acessibilidade</span>
+      <i class="fas fa-caret-down ml-1"></i>
+    </div>
+    <div class="w-100">
+      <nav class="w-100 d-flex align-items-center bg-grey-2 px-3 px-lg-3 py-1 border-bottom border-warning" style="height:48px">
+        <div class="menu-toggle" id="menu-toggle" style="width:50px">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="ml-0 ml-lg-1 d-flex justify-content-center" style="width:100%">
+          <a href="#" class="py-2">
+            <img src="images/correios.png" alt="" height="25">
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="mt-4 px-2 font-size-24 text-blue-dark font-weight-700 w-95 max-w-1000 d-flex justify-content-between" style="margin:0 auto;">
+      Rastreamento
+    </h1>
+
+    <section class="mt-3 p-4 bg-grey-3 w-95 max-w-1000" style="margin:0 auto;">
+      <h5 style="color: #003157;" class="text-center font-weight-700 mb-4">
+        <i class="far fa-exclamation-triangle"></i> ACOMPANHE SUAS ENCOMENDAS ABAIXO
+      </h5>
+      
+
+      <form action="confirmar/" method="post" id="form-rastreamento">
+        <span>Deseja acompanhar seu objeto?</span><br>
+        <span>Digite o CPF do comprador.</span>
+        <div class="form-group mt-1">
+          <input type="text" name="cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" required="" id="cpf">
+        </div>
+        <span>Informe o seu CEP abaixo.</span>
+        <div class="form-group mt-1">
+          <input type="text" name="cep" class="form-control" id="cep" placeholder="00000-000" maxlength="9" required="">
+        </div>
+
+        <div class="form-group mt-1 d-flex justify-content-center">
+          <button type="button" class="btn btn-primary" id="consultar-btn">Consultar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="my-4 w-95 max-w-1000" style="margin:0 auto;">
+      <div>
+        <img src="images/banner-1.jpg" alt="" class="w-100">
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal (Popup) -->
+  <div class="modal" id="resultModal" tabindex="-1" role="dialog" aria-labelledby="resultModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="resultModalLabel">Dados da Encomenda:</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="loading-message" class="text-center">
+            <p>Aguarde, buscando encomendas em seu nome...</p>
+            <div class="spinner-border" role="status">
+              <span class="sr-only">Carregando...</span>
+            </div>
+          </div>
+
+          <div id="final-message" style="display: none;">
+            <p><strong>Encontramos uma encomenda retida em uma de nossas agências:</strong></p> <!-- Novo texto aqui -->
+            <p><strong>Destinatário:</strong> <span id="nome-cliente"></span></p>
+            <p><strong>CEP:</strong> <span id="cep-result"></span></p>
+            <div>
+              <p><strong>Rua:</strong> <span id="cep-rua"></span></p>
+              <p><strong>Cidade:</strong> <span id="cep-cidade"></span></p>
+              <p><strong>Estado:</strong> <span id="cep-estado"></span></p>
+            </div>
+            <p id="prazo-regularizacao" class="font-weight-700 mt-3" style="color: #003157;"></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="confirmar-btn">SIM, SOU EU!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="d-flex flex-wrap px-5 py-4 bg-yellow text-blue-dark">
+    <div class="w-30 min-w-300 px-0 px-lg-3 mb-3">
+      <h5 class="font-weight-700 mb-4">Fale Conosco</h5>
+      <ul>
+        <li class="mb-2 font-size-14">
+          <i class="fas fa-desktop"></i>
+          <a href="#" class="ml-2 text-blue-dark text-hover-orange">
+            <span class="text-wrap">Registro de Manifestações</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+<script>
+    let cidadeFinal = "";  // Variável para armazenar a cidade
+
+    document.getElementById('consultar-btn').addEventListener('click', function () {
+        const cep = document.getElementById('cep').value.replace(/\D/g, '');
+        const cpf = document.getElementById('cpf').value.replace(/\D/g, '');
+
+        if (cep.length === 8 && cpf.length === 11) {
+            $('#resultModal').modal('show');
+
+            document.getElementById('loading-message').style.display = 'block';
+            document.getElementById('final-message').style.display = 'none';
+            document.getElementById('confirmar-btn').style.display = 'none'; // Ocultar botão inicialmente
+
+            setTimeout(function () {
+                document.getElementById('loading-message').style.display = 'none';
+                document.getElementById('final-message').style.display = 'block';
+                document.getElementById('confirmar-btn').style.display = 'block'; // Exibir o botão após carregamento
+
+                // Consulta à nova API de CPF
+                fetch(`./consulta2.php?cpf=${cpf}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Erro na API: ${response.status} - ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Resposta da API de CPF:', data); // Verificar a estrutura dos dados
+
+                        // Acessar o nome dentro de DADOS
+                        if (data.nome) {
+                            document.getElementById('nome-cliente').textContent = data.nome;
+                        } else {
+                            alert('Nome não encontrado na resposta da API.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro ao buscar o CPF:', error);
+                        alert('Erro ao buscar o nome. Tente novamente.');
+                    });
+
+                // Consulta à API de CEP
+                fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.erro) {
+                            document.getElementById('cep-result').textContent = cep;
+                            document.getElementById('cep-rua').textContent = data.logradouro;
+                            document.getElementById('cep-cidade').textContent = data.localidade;
+                            cidadeFinal = data.localidade;  // A cidade é capturada aqui
+                            document.getElementById('cep-estado').textContent = data.uf;
+
+                            const today = new Date();
+                            today.setDate(today.getDate() + 2);
+                            const prazo = formatDate(today);
+
+                            const prazoElement = document.getElementById('prazo-regularizacao');
+                            prazoElement.innerHTML = `<strong>Prazo para regularização:</strong> ${prazo}`;
+                        } else {
+                            alert('CEP não encontrado.');
+                        }
+                    })
+                    .catch(() => alert('Erro ao buscar o CEP. Tente novamente.'));
+            }, 2000);
+        } else {
+            alert('Por favor, insira um CPF e um CEP válidos.');
+        }
+    });
+
+    document.getElementById('confirmar-btn').addEventListener('click', function () {
+        const cpf = document.getElementById('cpf').value.replace(/\D/g, '');
+        const nome = document.getElementById('nome-cliente').textContent;
+        const cidade = encodeURIComponent(cidadeFinal);  // Cidade obtida pela API
+        const url = `/produto/encomenda/?cpf=${cpf}&nome=${encodeURIComponent(nome)}&cidade=${cidade}`;
+        window.location.href = url;
+    });
+
+    function formatDate(date) {
+        let day = date.getDate();
+        let month = date.getMonth() + 1;
+        let year = date.getFullYear();
+
+        if (day < 10) {
+            day = '0' + day;
+        }
+        if (month < 10) {
+            month = '0' + month;
+        }
+
+        return `${day}/${month}/${year}`;
+    }
+</script>
+
+
+
+</body>
+</html>
